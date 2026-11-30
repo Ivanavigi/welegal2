@@ -21411,7 +21411,7 @@ async function sbIngresar(email, password){
   const data = await r.json().catch(()=> ({}));
   if (!r.ok || !data.access_token){
     const msg = (data && (data.error_description || data.msg || data.message)) || '';
-    throw new Error(/invalid/i.test(msg) ? 'credenciales' : (msg || 'error'));
+    throw new Error(/not.?confirmed/i.test(msg) ? 'sin_confirmar' : /invalid/i.test(msg) ? 'credenciales' : (msg || 'error'));
   }
   sbSesionGuardar({
     access_token: data.access_token,
@@ -23713,6 +23713,15 @@ async function intentarLogin() {
   err.textContent = '';
   try {
     await sbIngresar(mail, pass);
+    // La lista de usuarios se trae de la base ANTES de revisar el mail: en una
+    // computadora nueva (o con la lista vieja guardada) un usuario recién dado de
+    // alta no figuraba y se lo rechazaba como "no habilitado".
+    // (Directo con sbFetch: sbSelect no lee nada mientras la pantalla sigue bloqueada.)
+    try {
+      const r = await sbFetch(`${SB_URL}/rest/v1/usuarios?select=*`, {});
+      const rUsr = r && r.ok ? await r.json() : null;
+      if (Array.isArray(rUsr) && rUsr.length){ USUARIOS_DB = rUsr.map(filaAUsuario); saveUsuariosDB(); }
+    } catch(e){}
     const u = usuarioPorMail(mail);
     if (!u){
       await sbSalir();
@@ -23734,6 +23743,8 @@ async function intentarLogin() {
         : 'Correo o contraseña incorrectos.' + (quedan <= 2 && quedan > 0
             ? ' Te ' + (quedan === 1 ? 'queda 1 intento' : 'quedan ' + quedan + ' intentos') + ' antes de la espera.'
             : '');
+    } else if (e && e.message === 'sin_confirmar'){
+      err.textContent = 'La cuenta de ese correo todavía no está confirmada. Pedile a quien administra el sistema que la confirme.';
     } else {
       err.textContent = 'No se pudo conectar. Revisá tu conexión e intentá de nuevo.';
     }
@@ -26174,7 +26185,7 @@ function accObs(c, editar) {
 // Si alguien abre el sistema desde un acceso directo y le aparece una versión vieja
 // (o deja la pestaña abierta varios días), se detecta acá y se recarga sola: así
 // nadie trabaja ni guarda cambios sobre una versión desactualizada.
-const APP_BUILD = '202611240045';
+const APP_BUILD = '202611301045';
 (function(){
   if (location.protocol !== 'https:' && location.hostname !== 'localhost') return;
   const CLAVE = 'welegal-recarga-version';
