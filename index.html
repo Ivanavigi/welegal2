@@ -1232,6 +1232,13 @@ body.inicio-kevin #panelInicioContactar,body.inicio-kevin #panelInicioPacks{disp
 /* Deudas de abonos */
 .deu-desde{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--tinta-suave);white-space:nowrap}
 .deu-desde input{height:32px;padding:4px 8px;border:1px solid var(--filo);border-radius:7px;font-family:inherit;font-size:12.5px;text-transform:none;letter-spacing:0;font-weight:500;background:#fff;color:var(--tinta)}
+/* Ficha del abono: una sola tipografía (la de la interfaz), sin cursivas */
+#abonoRegModal,#abonoRegModal *{font-family:var(--f-ui)!important;font-style:normal!important}
+.edit-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 14px;padding:10px 14px;background:#fff8e6;border:1.5px solid #c9a961;border-radius:10px;font-size:13px;color:#5a4410;line-height:1.45}
+.edit-banner small{display:block;color:#8a6d1f;font-size:11.5px;margin-top:2px}
+.edit-banner button{flex:0 0 auto;padding:7px 12px;border:1px solid #c9a961;border-radius:8px;background:#fff;color:#5a4410;font:inherit;font-weight:700;font-size:12px;cursor:pointer}
+.panel.editando{box-shadow:0 0 0 2px #c9a961}
+.panel.editando #csFilaVinc,.panel.editando #csFilaCuotas{display:none!important}
 .deu-barra{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:-8px 0 18px}
 .deu-desde.grande{gap:8px;padding:4px 6px 4px 12px;background:#fff8e6;border:1.5px solid #c9a961;border-radius:10px;font-size:11px;color:#6b5312;box-shadow:0 1px 0 rgba(201,169,97,.25)}
 .deu-desde.grande::before{content:'📅';font-size:13px;margin-right:-2px}
@@ -1883,10 +1890,10 @@ button.deu-kpi .sub{color:#14294a}
 #abonoRegModal .abo-pp-caja{border:1px solid var(--filo);border-top:1px solid var(--filo);border-radius:10px;background:var(--papel);padding:14px 16px}
 #abonoRegModal .abo-pp-caja .abo-pp-nuevo-h{color:var(--tinta);font-size:13px;text-transform:none;letter-spacing:0}
 #abonoRegModal .abo-pp-caja .abo-reg-fld:last-of-type{margin-bottom:12px}
-#abonoRegModal .abo-cfg-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+#abonoRegModal .abo-cfg-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:12px}
 #abonoRegModal .abo-cfg-grid .abo-com-sec{margin:0;display:flex;flex-direction:column}
 #abonoRegModal .abo-cfg-grid .abo-com-fila{flex-wrap:wrap}
-#abonoRegModal .abo-cfg-grid .abo-com-fila > .abo-reg-fld:first-child{flex:1 1 100%}
+#abonoRegModal .abo-cfg-grid .abo-com-fila > .abo-reg-fld:first-child{flex:1 1 240px}
 #abonoRegModal .abo-cfg-grid .abo-com-fila > .abo-reg-fld.mes,#abonoRegModal .abo-cfg-grid .abo-com-fila > .abo-reg-fld.pct{flex:1 1 auto}
 #abonoRegModal .abo-cfg-grid .abo-com-sec-n{margin-top:auto;padding-top:8px}
 #abonoRegModal .abo-com-sec{margin:0 0 12px}
@@ -3585,8 +3592,9 @@ button:disabled{cursor:not-allowed}
       </div>
 
       <div class="panel">
-        <div class="panel-h"><h3>Registrar pago</h3><span class="mini">quedará en el mes de la fecha del pago</span></div>
+        <div class="panel-h"><h3 id="cjRegTitulo">Registrar pago</h3><span class="mini">quedará en el mes de la fecha del pago</span></div>
         <div class="panel-b">
+          <div class="edit-banner" id="cjEditBanner" style="display:none"></div>
           <div class="f-row" style="align-items:end">
             <div class="f-col" style="flex:0 0 145px"><label>Fecha</label><input type="date" id="cjFecha"></div>
             <div class="f-col" style="flex:1;min-width:150px;position:relative"><label>Cliente</label><input id="cjCliente" placeholder="Flores de Abril" autocomplete="off" oninput="cjSugRender()" onfocus="cjSugRender()" onkeydown="cjSugTecla(event)"><div id="cjSugBox" class="cj-sug" style="display:none"></div></div>
@@ -3643,7 +3651,7 @@ button:disabled{cursor:not-allowed}
             <div class="montos-grid oculto" id="cjMontosGrid"></div>
             <div class="cuota-hint" id="cjCuotaHint"></div>
           </div>
-          <div style="margin-top:12px"><button class="btn-primary" style="margin-bottom:2px" onclick="registrarPago()">+ Registrar pago</button></div>
+          <div style="margin-top:12px"><button class="btn-primary" id="cjBtnRegistrar" style="margin-bottom:2px" onclick="registrarPago()">+ Registrar pago</button></div>
           <datalist id="clientesList"></datalist>
           <datalist id="receptoresList"></datalist>
         </div>
@@ -3754,6 +3762,7 @@ button:disabled{cursor:not-allowed}
       <div class="panel">
         <div class="panel-h"><h3 id="csRegTitulo">Registrar movimiento</h3><span class="mini" id="csRegMini">ingreso o gasto — queda en el mes de la fecha</span></div>
         <div class="panel-b">
+          <div class="edit-banner" id="csEditBanner" style="display:none"></div>
           <!-- Cobro de gastos que quedaron pendientes: cambia el modo del formulario -->
           <div class="cs-fila-vinc" id="csFilaVinc">
             <div class="f-row" style="align-items:end;margin-bottom:0">
@@ -12918,26 +12927,6 @@ function abonoPintarRegistro(){
       <div class="abo-blq">
         <div class="abo-blq-h">Configuración del abono</div>
         <div class="abo-cfg-grid">
-      <!-- Distribución: a qué caja se imputan los cobros. Antes solo se elegía al crear el abono -->
-      ${(function(){
-        const r = abonoCajaDe(c);
-        const op = (v, t) => `<option value="${v}"${r.caja === v ? ' selected' : ''}>${t}</option>`;
-        const hoy = r.caja === 'societario' ? 'Hoy va <b>entero a la caja societaria</b>.'
-          : r.caja === 'mixto' ? 'Hoy se reparte: <b>' + Math.round(r.pct) + ' %</b> a societaria y ' + Math.round(100 - r.pct) + ' % a abonos.'
-          : 'Hoy va <b>entero a la caja de abonos</b>.';
-        return `<div class="abo-com-sec">
-        <div class="abo-com-sec-h">Distribución</div>
-        <div class="abo-com-fila">
-          <div class="abo-reg-fld"><label>Los cobros van a</label>
-            <select id="aboCajaSel" onchange="abonoCajaSelUI()">${op('abono', 'Caja de abonos')}${op('societario', 'Caja societaria')}${op('mixto', 'Mixto (por porcentaje)')}</select></div>
-          <div class="abo-reg-fld pct" id="aboCajaPctWrap"${r.caja === 'mixto' ? '' : ' style="display:none"'}><label>% soc.</label>
-            <input type="number" id="aboCajaPct" min="0" max="100" step="5" value="${r.caja === 'mixto' ? Math.round(r.pct) : 50}"></div>
-          <button class="abo-reg" onclick="abonoGuardarCajaFicha(${c.id})">Guardar</button>
-        </div>
-        <div class="abo-com-sec-n">${hoy} Los cobros parciales se reparten en la misma proporción.</div>
-      </div>`;
-      })()}
-
       <!-- Comisión de venta o renovación: sección aparte, no cuelga de "qué incluye" -->
       <div class="abo-com-sec">
         <div class="abo-com-sec-h">Comisión de venta o renovación</div>
@@ -16484,7 +16473,7 @@ function pagoEnMonedaPlan(m, monedaPlan) {
 // guardados en uno solo, pero lo que entró en la otra moneda también es pago de esa
 // cuota, así que el hermano se suma con el mismo plan y número de cuota.
 function pagosDePlan(planId) {
-  const todos = CAJA_TODAS();
+  const todos = CAJA_TODAS().filter(x => !__editExcluido(x));
   const propios = todos.filter(x => String(x.planId) === String(planId));
   const grupos = {};
   propios.forEach(x => { if (x.grupoId) grupos[x.grupoId] = x; });
@@ -17241,10 +17230,15 @@ function csDestinoReset(){
   csDestinoCambio();
 }
 function registrarMovSoc() {
+  // Modo edición: se rearma el movimiento con el mismo formulario y se pisa el original
+  const ED = CS_EDIT ? CAJASOC.find(x => x.id === CS_EDIT.id) : null;
+  const EDH = (ED && CS_EDIT.her != null) ? CAJASOC.find(x => x.id === CS_EDIT.her) || null : null;
+  if (CS_EDIT && !ED){ alert('El movimiento que estabas editando ya no existe (lo pudo haber borrado otra persona).'); csCancelarEdicion(); return; }
+  const edPlan = ED ? { planId: ED.planId, nroCuota: ED.nroCuota } : null;
   const fecha = document.getElementById('csFecha').value;
   const tipo = document.getElementById('csTipo').value;
   // ¿Es el cobro de gastos que quedaron pendientes de un trámite ya cargado?
-  const vinc = (document.getElementById('csVincGastos') || {}).value || '';
+  const vinc = ED ? '' : ((document.getElementById('csVincGastos') || {}).value || '');
   if (vinc){
     if (!fecha){ alert('Poné la fecha en que entró la plata de los gastos.'); return; }
     const orig = (CAJASOC || []).find(x => String(x.id) === String(vinc));
@@ -17303,10 +17297,10 @@ function registrarMovSoc() {
     reparto = csRepLeer();
     if (!reparto) return;          // csRepLeer ya avisó qué falta
   }
-  const m = { id: Date.now(), fecha, tipo, contraparte: contraparte || (reparto ? reparto.map(r => r.cliente).join(' / ') : ''), concepto, monto,
+  const m = { id: ED ? ED.id : Date.now(), fecha, tipo, contraparte: contraparte || (reparto ? reparto.map(r => r.cliente).join(' / ') : ''), concepto, monto,
     moneda: document.getElementById('csMoneda').value, metodo: document.getElementById('csMetodo').value,
     receptor: document.getElementById('csReceptor').value.trim(),
-    cargadoPor: (typeof usuarioActual === 'function') ? (usuarioActual() || '') : '' };
+    cargadoPor: ED ? (ED.cargadoPor || '') : ((typeof usuarioActual === 'function') ? (usuarioActual() || '') : '') };
   if (reparto) m.reparto = reparto;
   // A qué caja impacta: 'soc' (societaria, por defecto) o 'wl' (WE Legal packs)
   m.cajaDest = csDestinoActual();
@@ -17333,6 +17327,11 @@ function registrarMovSoc() {
       const pend = ((document.getElementById('csGasEstado') || {}).value || 'pago') === 'pend';
       m.gastosPend = pend;
       m.gastosFecha = pend ? '' : m.fecha;
+      // Al editar se conservan los cobros parciales de gastos ya registrados
+      if (ED && socGastosPagos(ED).length){
+        m.gastosPend = pend && socGastosSaldo({ ...m, gastosPagos: ED.gastosPagos }) > 0.5;
+        m.gastosFecha = ED.gastosFecha || (pend ? '' : m.fecha);
+      } else if (ED && !pend && ED.gastosFecha && !ED.gastosPend) m.gastosFecha = ED.gastosFecha;
     }
   }
   // Comisión asignada (solo ingresos)
@@ -17379,23 +17378,40 @@ function registrarMovSoc() {
     const otroMonto = numDe((document.getElementById('csMixtoMonto') || {}).value);
     if (!(otroMonto > 0)){ alert('Cargá el monto de la otra moneda o destildá «Pagó en pesos y dólares».'); return; }
     if (!(m.dolarDia > 0)){ alert('Para un pago mixto hace falta el valor del dólar del día: sin eso no se puede calcular la comisión ni dolarizar el balance.'); return; }
-    const gid = 'g' + m.id;
+    const gid = (ED && ED.grupoId) || ('g' + m.id);
     m.grupoId = gid;
-    mHermano = { ...m, id: m.id + 1, monto: otroMonto, moneda: csMixtoMoneda(), grupoId: gid };
+    mHermano = { ...m, id: ED ? (EDH ? EDH.id : Date.now() + 1) : m.id + 1, monto: otroMonto, moneda: csMixtoMoneda(), grupoId: gid };
     // El desglose de gastos y el plan quedan en el movimiento principal, para no duplicarlos
     delete mHermano.honorarios; delete mHermano.gastosIncl; delete mHermano.gastosMon;
     delete mHermano.gastosPend; delete mHermano.gastosFecha; delete mHermano.gastosPagos;
     delete mHermano.planId; delete mHermano.nroCuota;
   }
-  CAJASOC.push(m); if (mHermano) CAJASOC.push(mHermano);
-  saveCajaSoc(); sbPushMovSoc(m); if (mHermano) sbPushMovSoc(mHermano);
+  if (ED){
+    // Se conserva todo lo que el formulario no maneja (revisado, comprobantes, cobros de gastos)
+    if (!m.gastosIncl) delete ED.gastosPagos;
+    __editFusion(ED, m, CS_EDIT_CAMPOS);
+    let hFin = null;
+    if (mHermano){
+      if (EDH){ delete mHermano.revisado; hFin = __editFusion(EDH, mHermano, CS_EDIT_CAMPOS); }
+      else { hFin = mHermano; CAJASOC.push(hFin); }
+    } else if (EDH){
+      // Dejó de ser un pago mixto: la parte en la otra moneda se borra
+      CAJASOC = CAJASOC.filter(x => x !== EDH); delete CAJASOC_ADJ[EDH.id];
+      saveCajaSocAdj(); sbDelMovSoc(EDH.id);
+    }
+    __editCerrarPlanViejo(edPlan, m.planId);
+    saveCajaSoc(); sbPushMovSoc(ED); if (hFin) sbPushMovSoc(hFin);
+  } else {
+    CAJASOC.push(m); if (mHermano) CAJASOC.push(mHermano);
+    saveCajaSoc(); sbPushMovSoc(m); if (mHermano) sbPushMovSoc(mHermano);
+  }
   // Ofrecer sumarlo al historial de servicios del cliente (sea pago suelto o plan de cuotas)
   const conceptoServSoc = esCuotaSoc ? etiquetaServ : concepto;
   if (fichaNuevaSoc) {
     if (conceptoServSoc) agregarServicioContratado(cliIdSoc, conceptoServSoc, fecha);
     if (typeof aricToast === 'function') aricToast('Se creó la ficha de ' + crmNombreProlijo(contraparte) + ' en el CRM');
   }
-  if (tipo === 'ingreso' && cliIdSoc && conceptoServSoc && !fichaNuevaSoc && typeof agregarServicioContratado === 'function') {
+  if (!ED && tipo === 'ingreso' && cliIdSoc && conceptoServSoc && !fichaNuevaSoc && typeof agregarServicioContratado === 'function') {
     setTimeout(() => {
       const cli = clientePorId(cliIdSoc);
       if (cli && confirm('¿Registrar «' + conceptoServSoc + '» como servicio contratado de ' + cli.entidad + '?')) {
@@ -17425,102 +17441,230 @@ function registrarMovSoc() {
     try { if (typeof renderWeLegal === 'function') renderWeLegal(); } catch(e){}
   }
   csDestinoReset();
+  if (ED){ csSalirEdicion(); try { aricToast('Movimiento actualizado'); } catch(e){} }
   renderCajaSocDatalists(); renderCajaSoc();
+  if (ED){ try { if (typeof renderIngresos === 'function') renderIngresos(); } catch(e){} }
 }
-// ── Editar un movimiento ya cargado de la caja societaria ──
-// Antes solo se podía borrar y volver a cargar, y eso hacía perder los pagos
-// parciales de gastos y el historial. Se editan los datos gruesos; el desglose
-// de honorarios y gastos se toca desde acá también, con su moneda.
+// ── Editar un movimiento ya cargado (cajas judicial y societaria) ──
+// Se edita con el MISMO formulario de carga: se precarga todo (cliente, montos,
+// moneda, método, comisión, plan y cuota, desglose de gastos, reparto, pago mixto,
+// caja destino, fondo) y al guardar se pisa el movimiento original, conservando su
+// id, el revisado, los comprobantes y los cobros parciales de gastos.
+var CJ_EDIT = null, CS_EDIT = null;
+var __EDIT_EXCL = {};   // 'jud:id' / 'soc:id' → el motor de planes no cuenta ese pago mientras se edita
+function __editExcluido(x){ return !!(x && __EDIT_EXCL[(x._caja || '') + ':' + x.id]); }
+const CJ_EDIT_CAMPOS = ['fecha','cliente','concepto','monto','clienteId','moneda','metodo','receptor','comisionOri','comisionPara','planId','nroCuota'];
+const CS_EDIT_CAMPOS = ['fecha','tipo','contraparte','concepto','monto','moneda','metodo','receptor','reparto','cajaDest','dolarDia','fondoDe',
+  'honorarios','gastosIncl','gastosMon','gastosPend','gastosFecha','comisionPara','clienteId','planId','nroCuota','grupoId'];
+function __editFusion(viejo, nuevo, campos){
+  campos.forEach(k => { delete viejo[k]; });
+  Object.keys(nuevo).forEach(k => { if (nuevo[k] !== undefined) viejo[k] = nuevo[k]; });
+  return viejo;
+}
+// La cuota que ocupaba el movimiento queda libre mientras se edita (solo en memoria)
+function __editLiberarCuota(mov){
+  if (!mov || mov.planId == null) return;
+  const plan = planPorId(mov.planId); if (!plan) return;
+  plan.pagadas = (plan.pagadas || []).filter(n => Number(n) !== Number(mov.nroCuota));
+}
+// Al guardar: si el plan viejo quedó sin ninguna cuota paga (y no es el elegido ahora), se borra
+function __editCerrarPlanViejo(viejo, planNuevoId){
+  if (!viejo || viejo.planId == null) return;
+  const plan = planPorId(viejo.planId); if (!plan) return;
+  if (!(plan.pagadas || []).length && String(plan.id) !== String(planNuevoId)){
+    PLANES = (PLANES || []).filter(p => p !== plan); savePlanesLocal();
+    if (typeof sbDelPlan === 'function') sbDelPlan(plan.id);
+  } else savePlanes();
+}
+function __editSet(id, v){ const el = document.getElementById(id); if (el) el.value = v; }
+// Si el valor guardado no está entre las opciones del select, se agrega para no perderlo
+function __editSetSel(id, v){
+  const el = document.getElementById(id); if (!el) return;
+  v = v == null ? '' : String(v);
+  if (v && ![...el.options].some(o => o.value === v)){
+    const o = document.createElement('option'); o.value = v; o.textContent = v; el.appendChild(o);
+  }
+  [...el.options].forEach(o => { if (o.value === v) o.hidden = false; });
+  el.value = v;
+}
+function __editPanel(idCampo){ const el = document.getElementById(idCampo); return el ? el.closest('.panel') : null; }
+function __editBanner(id, html, fnCancelar){
+  const b = document.getElementById(id); if (!b) return;
+  if (!html){ b.style.display = 'none'; b.innerHTML = ''; return; }
+  b.innerHTML = `<span>${html}<small>Los comprobantes que ya tiene se conservan; lo que adjuntes ahora se suma.</small></span><button type="button" onclick="${fnCancelar}()">Cancelar edición</button>`;
+  b.style.display = 'flex';
+}
+// Precarga el plan y la cuota en el sub-panel de cuotas
+function __editCargarCuota(caja, mov){
+  const id = __cuotaIds(caja);
+  const plan = mov.planId != null ? planPorId(mov.planId) : null;
+  const chk = document.getElementById(id.es);
+  if (!plan || !chk){ cjResetCuota(caja); return; }
+  chk.checked = true; cjToggleCuota(caja);
+  const sel = document.getElementById(id.plan);
+  if (sel && ![...sel.options].some(o => o.value === String(plan.id))){
+    const o = document.createElement('option'); o.value = String(plan.id);
+    o.textContent = (plan.caja === 'socg' ? (plan.cliente || '—') + ' · ' : '') + (plan.concepto || 'Plan') + ' · pagó ' + (plan.pagadas || []).length + '/' + plan.total;
+    sel.appendChild(o);
+  }
+  if (sel) sel.value = String(plan.id);
+  cjPlanChange(caja);
+  const nro = document.getElementById(id.nro);
+  if (nro && mov.nroCuota != null){
+    const op = [...nro.options].find(o => Number(o.value) === Number(mov.nroCuota));
+    if (op){ op.disabled = false; nro.value = op.value; }
+  }
+}
+
+// ── Judicial ──
+function cjEditarPago(id){
+  const p = CAJA.find(x => x.id === id); if (!p) return;
+  if (CJ_EDIT) cjCancelarEdicion(true);
+  CJ_EDIT = { id: p.id, snap: JSON.stringify(PLANES || []) };
+  __EDIT_EXCL['jud:' + p.id] = 1;
+  __editSet('cjFecha', p.fecha || '');
+  __editSet('cjCliente', p.cliente || '');
+  __editSet('cjConcepto', p.concepto || '');
+  __editSet('cjMonto', fmtNumStr(Number(p.monto) || 0));
+  __editSetSel('cjMoneda', p.moneda === 'USD' ? 'USD' : 'ARS');
+  __editSetSel('cjMetodo', p.metodo || 'efectivo'); labelReceptor();
+  __editSet('cjReceptor', p.receptor || '');
+  const co = document.getElementById('cjComOri'); if (co) co.checked = !!p.comisionOri;
+  __editSetSel('cjComisionPara', p.comisionPara || '');
+  __adjStaged = []; adjStagedPintar('jud');
+  __editLiberarCuota(p);
+  __editCargarCuota('jud', p);
+  const pn = __editPanel('cjFecha'); if (pn) pn.classList.add('editando');
+  const t = document.getElementById('cjRegTitulo'); if (t) t.textContent = 'Editar pago';
+  const b = document.getElementById('cjBtnRegistrar'); if (b) b.textContent = 'Guardar cambios';
+  __editBanner('cjEditBanner', `✎ Estás editando el pago de <b>${esc(p.cliente || '—')}</b> del ${formatFechaCorta(p.fecha)}. Cambiá lo que haga falta y tocá «Guardar cambios».`, 'cjCancelarEdicion');
+  if (pn) try { pn.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch(e){}
+}
+function cjSalirEdicion(){
+  if (CJ_EDIT) delete __EDIT_EXCL['jud:' + CJ_EDIT.id];
+  CJ_EDIT = null;
+  __editBanner('cjEditBanner', '');
+  const pn = __editPanel('cjFecha'); if (pn) pn.classList.remove('editando');
+  const t = document.getElementById('cjRegTitulo'); if (t) t.textContent = 'Registrar pago';
+  const b = document.getElementById('cjBtnRegistrar'); if (b) b.textContent = '+ Registrar pago';
+}
+function cjCancelarEdicion(silencioso){
+  if (!CJ_EDIT) return;
+  try { PLANES = JSON.parse(CJ_EDIT.snap); } catch(e){}
+  cjSalirEdicion();
+  ['cjCliente','cjConcepto','cjMonto','cjReceptor'].forEach(i => __editSet(i, ''));
+  __editSet('cjMoneda', 'ARS'); __editSet('cjMetodo', 'efectivo'); labelReceptor();
+  const co = document.getElementById('cjComOri'); if (co) co.checked = false;
+  __editSet('cjComisionPara', '');
+  cjResetCuota('jud'); __adjStaged = []; adjStagedPintar('jud');
+  if (!silencioso) renderCaja();
+}
+
+// ── Societaria ──
 function csEditarMov(id){
-  const m = CAJASOC.find(x => x.id === id); if (!m) return;
-  let ov = document.getElementById('csEditOv');
-  if (!ov){
-    ov = document.createElement('div'); ov.id = 'csEditOv'; ov.className = 'crm-modal-ov';
-    ov.addEventListener('click', e => { if (e.target === ov) csCerrarEdit(); });
-    document.body.appendChild(ov);
+  let m = CAJASOC.find(x => x.id === id); if (!m) return;
+  if (cajaSocSoloGastos() && (m.tipo === 'ingreso' || m.cargadoPor !== usuarioActual())){
+    alert('Solo podés editar los gastos que cargaste vos.'); return;
   }
-  const sim = x => x === 'USD' ? 'u$s' : '$';
-  const tieneDes = Number(m.gastosIncl) > 0;
-  ov.innerHTML = `<div class="abo-reg-card" style="width:600px">
-    <div class="abo-reg-head">
-      <div><div class="abo-reg-cli">Editar movimiento</div>
-        <div class="abo-reg-sub">${esc(m.contraparte || '')} · ${formatFechaCorta(m.fecha)}</div></div>
-      <button class="abo-reg-x" onclick="csCerrarEdit()">✕</button>
-    </div>
-    <div class="abo-reg-body">
-      <div class="f-row">
-        <div class="f-col" style="flex:0 0 150px"><label>Fecha</label>
-          <input type="date" id="ceFecha" value="${esc(m.fecha || '')}"></div>
-        <div class="f-col"><label>Cliente / proveedor</label>
-          <input type="text" id="ceContra" value="${esc(m.contraparte || '')}"></div>
-      </div>
-      <div class="f-row" style="margin-top:10px">
-        <div class="f-col"><label>Concepto</label>
-          <input type="text" id="ceConcepto" value="${esc(m.concepto || '')}"></div>
-      </div>
-      <div class="f-row" style="margin-top:10px">
-        <div class="f-col" style="flex:0 0 170px"><label>${tieneDes ? 'Honorarios' : 'Monto'}</label>
-          <input type="text" inputmode="decimal" id="ceMonto" value="${fmtNumStr(m.monto || 0)}"></div>
-        <div class="f-col" style="flex:0 0 120px"><label>Moneda</label>
-          <select id="ceMoneda">
-            <option value="ARS" ${m.moneda !== 'USD' ? 'selected' : ''}>$ ARS</option>
-            <option value="USD" ${m.moneda === 'USD' ? 'selected' : ''}>u$s USD</option>
-          </select></div>
-        <div class="f-col"><label>Método</label>
-          <input type="text" id="ceMetodo" value="${esc(m.metodo || '')}"></div>
-      </div>
-      ${tieneDes ? `
-      <div class="cs-grupo" style="margin-top:14px"><span class="cs-grupo-t">Adelanto de gastos del cliente</span></div>
-      <div class="f-row">
-        <div class="f-col" style="flex:0 0 170px"><label>Monto de gastos</label>
-          <input type="text" inputmode="decimal" id="ceGastos" value="${fmtNumStr(m.gastosIncl || 0)}"></div>
-        <div class="f-col" style="flex:0 0 120px"><label>Moneda</label>
-          <select id="ceGasMon">
-            <option value="ARS" ${socGastosMon(m) !== 'USD' ? 'selected' : ''}>$ ARS</option>
-            <option value="USD" ${socGastosMon(m) === 'USD' ? 'selected' : ''}>u$s USD</option>
-          </select></div>
-        <div class="f-col"><label>¿El cliente ya los pagó?</label>
-          <select id="ceGasEstado">
-            <option value="pago" ${!socGastosPendiente(m) ? 'selected' : ''}>Sí, ya los pagó</option>
-            <option value="pend" ${socGastosPendiente(m) ? 'selected' : ''}>No, los debe</option>
-          </select></div>
-      </div>
-      <div class="cuota-hint" style="margin:8px 0 0">Este adelanto suma a los ingresos del mes. Lo que se gaste de verdad se descuenta aparte, cargándolo como gasto ordinario o de escribanía.</div>` : ''}
-    </div>
-    <div class="abo-reg-foot"><div class="abo-reg-foot-r" style="margin-left:auto">
-      <button class="abo-reg-cancel" onclick="csCerrarEdit()">Cancelar</button>
-      <button class="abo-reg" onclick="csGuardarEdit(${m.id})">Guardar cambios</button>
-    </div></div>
-  </div>`;
-  ov.classList.add('on'); ov.style.display = 'flex';
-}
-function csCerrarEdit(){
-  const ov = document.getElementById('csEditOv');
-  if (ov){ ov.classList.remove('on'); ov.style.display = 'none'; }
-}
-function csGuardarEdit(id){
-  const m = CAJASOC.find(x => x.id === id); if (!m) return;
-  const v = i => (document.getElementById(i) || {}).value;
-  const num = s => { const n = numDe(s); return isNaN(n) ? 0 : n; };
-  const fecha = v('ceFecha'); if (fecha) m.fecha = fecha;
-  m.contraparte = (v('ceContra') || '').trim();
-  m.concepto = (v('ceConcepto') || '').trim();
-  const mo = num(v('ceMonto')); if (mo > 0) m.monto = mo;
-  m.moneda = v('ceMoneda') === 'USD' ? 'USD' : 'ARS';
-  m.metodo = (v('ceMetodo') || '').trim();
-  if (document.getElementById('ceGastos')){
-    const g = num(v('ceGastos'));
-    m.gastosIncl = g;
-    m.gastosMon = v('ceGasMon') === 'USD' ? 'USD' : 'ARS';
-    const pend = v('ceGasEstado') === 'pend';
-    m.gastosPend = pend;
-    if (!pend && !m.gastosFecha) m.gastosFecha = m.fecha;
-    if (pend) m.gastosFecha = '';
+  // Pago mixto: se edita como un solo pago (pesos + dólares)
+  let her = null;
+  if (m.grupoId){
+    const g = CAJASOC.filter(x => x.grupoId === m.grupoId);
+    const pri = g.find(x => x.planId != null || Number(x.gastosIncl) > 0) || g.slice().sort((a, b) => a.id - b.id)[0];
+    m = pri; her = g.find(x => x !== pri) || null;
   }
-  saveCajaSoc(); sbPushMovSoc(m);
-  csCerrarEdit(); renderCajaSoc();
-  try { if (typeof renderIngresos === 'function') renderIngresos(); } catch(e){}
-  try { aricToast('Movimiento actualizado'); } catch(e){}
+  if (CS_EDIT) csCancelarEdicion(true);
+  CS_EDIT = { id: m.id, her: her ? her.id : null, snap: JSON.stringify(PLANES || []) };
+  __EDIT_EXCL['soc:' + m.id] = 1; if (her) __EDIT_EXCL['soc:' + her.id] = 1;
+  // Sin cobro de gastos vinculado: es un movimiento común
+  __editSet('csVincGastos', ''); try { csVincCambio(); } catch(e){}
+  // Caja destino
+  const rd = document.querySelector('input[name="csDestino"][value="' + (m.cajaDest === 'wl' ? 'wl' : 'soc') + '"]');
+  if (rd) rd.checked = true; csDestinoCambio();
+  // Qué se registra
+  __editSet('csFecha', m.fecha || '');
+  __editSetSel('csTipo', m.tipo || 'ingreso');
+  try { csToggleCuotaVisibilidad(); csToggleFondo(); csVincPintar(); csMixtoActualizarVisible(m.tipo || 'ingreso'); } catch(e){}
+  __editSet('csContra', m.contraparte || '');
+  __editSet('csConcepto', m.concepto || '');
+  try { if (m.cajaDest !== 'wl') csPackSync(); } catch(e){}
+  // Reparto entre clientes (gastos)
+  const rc = document.getElementById('csRepChk'), rf = document.getElementById('csRepFilas');
+  if (rc && rf){
+    rf.innerHTML = '';
+    rc.checked = Array.isArray(m.reparto) && m.reparto.length > 0;
+    if (rc.checked){
+      m.reparto.forEach(r => csRepAgregar(r.cliente || '', true));
+      [...rf.querySelectorAll('.cs-rep-fila')].forEach((row, k) => { row.querySelector('[data-rep-pct]').value = fmtNumStr(m.reparto[k].pct); });
+    }
+    const box = document.getElementById('csRepBox'); if (box) box.classList.toggle('oculto', !rc.checked);
+    try { csRepCalc(); } catch(e){}
+  }
+  // Cuánto y cómo
+  const mx = document.getElementById('csMixto');
+  if (mx){ mx.checked = !!her; csToggleMixto(); }
+  if (her){
+    const ars = m.moneda === 'ARS' ? m : her, usd = ars === m ? her : m;
+    __editSet('csMonto', fmtNumStr(Number(ars.monto) || 0));
+    __editSet('csMixtoMonto', fmtNumStr(Number(usd.monto) || 0));
+  } else {
+    __editSetSel('csMoneda', m.moneda === 'USD' ? 'USD' : 'ARS');
+    __editSet('csMonto', fmtNumStr(Number(m.monto) || 0));
+  }
+  try { csToggleDolarDia(); } catch(e){}
+  __editSet('csDolarDia', m.dolarDia ? fmtNumStr(m.dolarDia) : '');
+  __editSetSel('csMetodo', m.metodo || 'efectivo'); labelReceptorSoc();
+  __editSet('csReceptor', m.receptor || '');
+  try { csToggleFondo(); } catch(e){}
+  if (m.fondoDe) __editSetSel('csFondoDe', m.fondoDe); else __editSet('csFondoDe', '');
+  // Desglose de gastos
+  const tg = document.getElementById('csTieneGastos');
+  if (tg){
+    tg.checked = m.tipo === 'ingreso' && Number(m.gastosIncl) > 0;
+    csToggleDesglose();
+    if (tg.checked){
+      __editSet('csGastos', fmtNumStr(Number(m.gastosIncl) || 0));
+      __editSetSel('csGasMon', socGastosMon(m));
+      __editSetSel('csGasEstado', socGastosPendiente(m) ? 'pend' : 'pago');
+      csChequearDesglose();
+    } else __editSet('csGastos', '');
+  }
+  __editSetSel('csComisionPara', m.comisionPara || '');
+  // Plan y cuota
+  __editLiberarCuota(m);
+  __excesoSocConfirmado = false;
+  __editCargarCuota('soc', m);
+  __adjStagedSoc = []; adjStagedPintar('soc');
+  try { csPackHint(); } catch(e){}
+  const pn = __editPanel('csFecha'); if (pn) pn.classList.add('editando');
+  const t = document.getElementById('csRegTitulo'); if (t) t.textContent = 'Editar movimiento';
+  const b = document.getElementById('csBtnRegistrar'); if (b) b.textContent = 'Guardar cambios';
+  __editBanner('csEditBanner', `✎ Estás editando ${m.tipo === 'ingreso' ? 'el ingreso' : 'el gasto'} de <b>${esc(m.contraparte || m.concepto || '—')}</b> del ${formatFechaCorta(m.fecha)}${her ? ' (pago en pesos y dólares)' : ''}. Cambiá lo que haga falta y tocá «Guardar cambios».`, 'csCancelarEdicion');
+  if (pn) try { pn.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch(e){}
+}
+function csSalirEdicion(){
+  if (CS_EDIT){ delete __EDIT_EXCL['soc:' + CS_EDIT.id]; if (CS_EDIT.her != null) delete __EDIT_EXCL['soc:' + CS_EDIT.her]; }
+  CS_EDIT = null;
+  __editBanner('csEditBanner', '');
+  const pn = __editPanel('csFecha'); if (pn) pn.classList.remove('editando');
+  try { cajaSocAjustarTipo(); csVincCambio(); } catch(e){}
+}
+function csCancelarEdicion(silencioso){
+  if (!CS_EDIT) return;
+  try { PLANES = JSON.parse(CS_EDIT.snap); } catch(e){}
+  csSalirEdicion();
+  ['csContra','csConcepto','csMonto','csReceptor','csDolarDia','csGastos','csMixtoMonto'].forEach(i => __editSet(i, ''));
+  const mx = document.getElementById('csMixto'); if (mx){ mx.checked = false; try { csToggleMixto(); } catch(e){} }
+  __editSet('csComisionPara', ''); __editSet('csPack', ''); __editSet('csMoneda', 'ARS'); __editSet('csMetodo', 'efectivo');
+  try { labelReceptorSoc(); } catch(e){}
+  const cd = document.getElementById('csTieneGastos'); if (cd){ cd.checked = false; try { csToggleDesglose(); } catch(e){} }
+  { const rc = document.getElementById('csRepChk'); if (rc && rc.checked){ rc.checked = false; csRepToggle(); } }
+  __editSetSel('csTipo', cajaSocSoloGastos() ? 'gasto' : 'ingreso');
+  try { csToggleCuotaVisibilidad(); csToggleFondo(); csMixtoActualizarVisible(document.getElementById('csTipo').value); } catch(e){}
+  cjResetCuota('soc'); __adjStagedSoc = []; adjStagedPintar('soc');
+  csDestinoReset();
+  try { csPackHint(); csVincPintar(); } catch(e){}
+  if (!silencioso) renderCajaSoc();
 }
 function eliminarMovSoc(id) {
   {
@@ -17538,6 +17682,7 @@ function eliminarMovSoc(id) {
       ? '¿Eliminar este pago? Se van a borrar las dos partes, la de pesos y la de dólares.'
       : '¿Eliminar este movimiento?')) return;
   const mov = mov0;
+  if (CS_EDIT && hermanos.indexOf(CS_EDIT.id) >= 0) csCancelarEdicion(true);
   CAJASOC = CAJASOC.filter(m => hermanos.indexOf(m.id) < 0);
   hermanos.forEach(hid => { delete CAJASOC_ADJ[hid]; });
   saveCajaSoc(); saveCajaSocAdj(); hermanos.forEach(hid => sbDelMovSoc(hid));
@@ -19855,6 +20000,10 @@ function descargarBalanceCuotas(caja) {
 }
 
 function registrarPago() {
+  // Modo edición: se rearma el pago con el mismo formulario y se pisa el original
+  const ED = CJ_EDIT ? CAJA.find(x => x.id === CJ_EDIT.id) : null;
+  if (CJ_EDIT && !ED){ alert('El pago que estabas editando ya no existe (lo pudo haber borrado otra persona).'); cjCancelarEdicion(); return; }
+  const edPlan = ED ? { planId: ED.planId, nroCuota: ED.nroCuota } : null;
   const fecha = document.getElementById('cjFecha').value;
   const cliente = document.getElementById('cjCliente').value.trim();
   const concepto = document.getElementById('cjConcepto').value.trim();
@@ -19873,13 +20022,13 @@ function registrarPago() {
     if (match) clienteId = match.id;
   }
   const pago = {
-    id: Date.now(), fecha, cliente, concepto, monto, clienteId,
+    id: ED ? ED.id : Date.now(), fecha, cliente, concepto, monto, clienteId,
     moneda: document.getElementById('cjMoneda').value,
     metodo: document.getElementById('cjMetodo').value,
     receptor: document.getElementById('cjReceptor').value.trim(),
     comisionOri: document.getElementById('cjComOri').checked,
     comisionPara: (document.getElementById('cjComisionPara') || {}).value || '',
-    revisado: false
+    revisado: ED ? !!ED.revisado : false
   };
   // Cuotas: si el pago es parte de un plan, crear/actualizar el plan y linkear
   const infoCuota = cjProcesarCuota('jud', { cliente, clienteId, concepto, monto, moneda: pago.moneda });
@@ -19890,15 +20039,19 @@ function registrarPago() {
     // Solo se ofrece al crear el plan (con la 1ra cuota), no en cada cuota siguiente
     if (plan && (plan.pagadas||[]).length === 1) etiquetaServJud = plan.concepto + ' (plan ' + plan.total + ' cuotas)';
   }
-  CAJA.unshift(pago); saveCaja();
-  sbPushPago(pago);
+  if (ED){
+    // Se conserva todo lo que el formulario no maneja (comprobantes, dólar del día, etc.)
+    __editFusion(ED, pago, CJ_EDIT_CAMPOS);
+    __editCerrarPlanViejo(edPlan, pago.planId);
+    saveCaja(); sbPushPago(ED);
+  } else { CAJA.unshift(pago); saveCaja(); sbPushPago(pago); }
   // Ofrecer sumarlo al historial de servicios del cliente (sea pago suelto o plan de cuotas)
   const conceptoServJud = infoCuota ? etiquetaServJud : concepto;
   if (fichaNueva) {
     // Ficha recién creada: el servicio se suma solo, sin preguntar
     if (conceptoServJud) agregarServicioContratado(clienteId, conceptoServJud, fecha);
     if (typeof aricToast === 'function') aricToast('Se creó la ficha de ' + crmNombreProlijo(cliente) + ' en el CRM');
-  } else if (clienteId && conceptoServJud && typeof agregarServicioContratado === 'function') {
+  } else if (!ED && clienteId && conceptoServJud && typeof agregarServicioContratado === 'function') {
     setTimeout(() => {
       const cli = clientePorId(clienteId);
       if (cli && confirm('¿Registrar «' + conceptoServJud + '» como servicio contratado de ' + cli.entidad + '?')) {
@@ -19915,91 +20068,14 @@ function registrarPago() {
   cjResetCuota('jud');
   adjStagedPintar('jud');
   document.getElementById('cajaMes').value = fecha.slice(0, 7);
+  if (ED){ cjSalirEdicion(); try { aricToast('Pago actualizado'); } catch(e){} }
   renderCajaDatalists(); renderCaja();
+  if (ED){ try { if (typeof renderIngresos === 'function') renderIngresos(); } catch(e){} }
 }
 function toggleRevisado(id) { if (!puedeRevisar()) return; const p = CAJA.find(x => x.id === id); if (p) { p.revisado = !p.revisado; saveCaja(); sbPushPago(p); renderCaja(); } }
-// ── Editar un pago ya cargado de la caja judicial ──
-function cjEditarPago(id){
-  const p = CAJA.find(x => x.id === id); if (!p) return;
-  let ov = document.getElementById('cjEditOv');
-  if (!ov){
-    ov = document.createElement('div'); ov.id = 'cjEditOv'; ov.className = 'crm-modal-ov';
-    ov.addEventListener('click', e => { if (e.target === ov) cjCerrarEdit(); });
-    document.body.appendChild(ov);
-  }
-  ov.innerHTML = `<div class="abo-reg-card" style="width:580px">
-    <div class="abo-reg-head">
-      <div><div class="abo-reg-cli">Editar pago</div>
-        <div class="abo-reg-sub">${esc(p.cliente || '')} · ${formatFechaCorta(p.fecha)}</div></div>
-      <button class="abo-reg-x" onclick="cjCerrarEdit()">✕</button>
-    </div>
-    <div class="abo-reg-body">
-      <div class="f-row">
-        <div class="f-col" style="flex:0 0 150px"><label>Fecha</label>
-          <input type="date" id="jeFecha" value="${esc(p.fecha || '')}"></div>
-        <div class="f-col"><label>Cliente</label>
-          <input type="text" id="jeCliente" value="${esc(p.cliente || '')}"></div>
-      </div>
-      <div class="f-row" style="margin-top:10px">
-        <div class="f-col"><label>Concepto</label>
-          <input type="text" id="jeConcepto" value="${esc(p.concepto || '')}"></div>
-      </div>
-      <div class="f-row" style="margin-top:10px">
-        <div class="f-col" style="flex:0 0 170px"><label>Monto</label>
-          <input type="text" inputmode="decimal" id="jeMonto" value="${fmtNumStr(p.monto || 0)}"></div>
-        <div class="f-col" style="flex:0 0 120px"><label>Moneda</label>
-          <select id="jeMoneda">
-            <option value="ARS" ${p.moneda !== 'USD' ? 'selected' : ''}>$ ARS</option>
-            <option value="USD" ${p.moneda === 'USD' ? 'selected' : ''}>u$s USD</option>
-          </select></div>
-        <div class="f-col"><label>Método</label>
-          <input type="text" id="jeMetodo" value="${esc(p.metodo || '')}"></div>
-      </div>
-      <div class="f-row" style="margin-top:10px">
-        <div class="f-col" style="flex:0 0 190px"><label>Valor del dólar del día</label>
-          <input type="text" inputmode="decimal" id="jeDolar" value="${p.dolarDia ? fmtNumStr(p.dolarDia) : ''}" placeholder="opcional"></div>
-        <div class="f-col"><label>Comisión asignada a</label>
-          <select id="jeComPara">
-            <option value="">— Sin comisión —</option>
-            <option value="naza" ${p.comisionPara === 'naza' ? 'selected' : ''}>Naza</option>
-            <option value="sofig" ${p.comisionPara === 'sofig' ? 'selected' : ''}>Sofi G</option>
-            <option value="sofit" ${p.comisionPara === 'sofit' ? 'selected' : ''}>Sofi T</option>
-          </select></div>
-      </div>
-      <label class="check-row" style="margin:12px 0 0"><input type="checkbox" id="jeComOri" ${p.comisionOri ? 'checked' : ''}> Comisión de Ori</label>
-    </div>
-    <div class="abo-reg-foot"><div class="abo-reg-foot-r" style="margin-left:auto">
-      <button class="abo-reg-cancel" onclick="cjCerrarEdit()">Cancelar</button>
-      <button class="abo-reg" onclick="cjGuardarEdit(${p.id})">Guardar cambios</button>
-    </div></div>
-  </div>`;
-  ov.classList.add('on'); ov.style.display = 'flex';
-}
-function cjCerrarEdit(){
-  const ov = document.getElementById('cjEditOv');
-  if (ov){ ov.classList.remove('on'); ov.style.display = 'none'; }
-}
-function cjGuardarEdit(id){
-  const p = CAJA.find(x => x.id === id); if (!p) return;
-  const v = i => (document.getElementById(i) || {}).value;
-  const num = s => { const n = numDe(s); return isNaN(n) ? 0 : n; };
-  const fecha = v('jeFecha'); if (fecha) p.fecha = fecha;
-  p.cliente = (v('jeCliente') || '').trim();
-  p.concepto = (v('jeConcepto') || '').trim();
-  const mo = num(v('jeMonto')); if (mo > 0) p.monto = mo;
-  p.moneda = v('jeMoneda') === 'USD' ? 'USD' : 'ARS';
-  p.metodo = (v('jeMetodo') || '').trim();
-  const dd = num(v('jeDolar'));
-  p.dolarDia = dd > 0 ? dd : null;
-  p.comisionPara = v('jeComPara') || '';
-  p.comisionOri = !!(document.getElementById('jeComOri') || {}).checked;
-  saveCaja(); sbPushPago(p);
-  cjCerrarEdit(); renderCaja();
-  try { if (typeof renderIngresos === 'function') renderIngresos(); } catch(e){}
-  try { aricToast('Pago actualizado'); } catch(e){}
-}
 function eliminarPago(id) {
   if (!confirm('¿Eliminar este pago del registro de caja?')) return;
+  if (CJ_EDIT && CJ_EDIT.id === id) cjCancelarEdicion(true);
   const pago = CAJA.find(x => x.id === id);
   CAJA = CAJA.filter(x => x.id !== id);
   if (CAJA_ADJ[id]) { delete CAJA_ADJ[id]; saveCajaAdj(); }
@@ -26435,7 +26511,7 @@ function accObs(c, editar) {
 // Si alguien abre el sistema desde un acceso directo y le aparece una versión vieja
 // (o deja la pestaña abierta varios días), se detecta acá y se recarga sola: así
 // nadie trabaja ni guarda cambios sobre una versión desactualizada.
-const APP_BUILD = '202612111030';
+const APP_BUILD = '202612111230';
 (function(){
   if (location.protocol !== 'https:' && location.hostname !== 'localhost') return;
   const CLAVE = 'welegal-recarga-version';
