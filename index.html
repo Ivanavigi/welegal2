@@ -1229,6 +1229,52 @@ body.inicio-kevin #panelInicioContactar,body.inicio-kevin #panelInicioPacks{disp
 .abo-mesnav button:hover{background:var(--papel)}
 .abo-mesnav button.hoy{background:#14294a;color:#fff;border-color:#14294a}
 .abo-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:26px}
+/* Deudas de abonos */
+.deu-desde{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--tinta-suave);white-space:nowrap}
+.deu-desde input{height:32px;padding:4px 8px;border:1px solid var(--filo);border-radius:7px;font-family:inherit;font-size:12.5px;text-transform:none;letter-spacing:0;font-weight:500;background:#fff;color:var(--tinta)}
+.deu-barra{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:-8px 0 18px}
+.deu-desde.grande{gap:8px;padding:4px 6px 4px 12px;background:#fff8e6;border:1.5px solid #c9a961;border-radius:10px;font-size:11px;color:#6b5312;box-shadow:0 1px 0 rgba(201,169,97,.25)}
+.deu-desde.grande::before{content:'📅';font-size:13px;margin-right:-2px}
+.deu-desde.grande input{height:32px;padding:4px 8px;font-size:12.5px;font-weight:600;border:1px solid #c9a961;border-radius:7px;color:#14294a;cursor:pointer}
+.deu-desde.grande input:focus{outline:none;box-shadow:0 0 0 3px rgba(201,169,97,.3)}
+button.deu-kpi{font:inherit;text-align:left;cursor:pointer;width:100%;transition:transform .12s,box-shadow .12s}
+button.deu-kpi:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(20,41,74,.1)}
+button.deu-kpi .sub{color:#14294a}
+.deu-sec{scroll-margin-top:16px}
+.deu-sec.usd .abo-sec-h{background:#1f5a34}
+.deu-row.deu-pie{background:var(--papel);cursor:default;font-weight:700}
+.deu-row.deu-pie .abo-c-nom{text-transform:uppercase;font-size:11px;letter-spacing:.8px;color:var(--tinta-suave)}
+.deu-vacio{margin:0;border:none;border-radius:0}
+@keyframes deuFlash{0%{box-shadow:0 0 0 0 rgba(201,169,97,.0)}30%{box-shadow:0 0 0 4px rgba(201,169,97,.55)}100%{box-shadow:0 0 0 0 rgba(201,169,97,0)}}
+.deu-sec.deu-flash{animation:deuFlash 1.4s ease}
+.deu-barra .abo-buscar-input{flex:1 1 260px;max-width:420px;min-width:0}
+.deu-row{cursor:pointer}
+.deu-row:not(.abo-row-head):hover{background:#faf8f2}
+.deu-c-meses{flex:2.2;min-width:0;display:flex;flex-wrap:wrap;gap:5px}
+.deu-mes{font-size:11.5px;font-weight:700;color:#8a3a2b;background:#fbeeea;border:1px solid #efd3cb;border-radius:6px;padding:2px 8px;white-space:nowrap}
+.deu-mes.parc{color:#8a6d1f;background:#fdf6e3;border-color:#ecdcae}
+.deu-c-tot{flex:1;min-width:110px;text-align:right;display:flex;flex-direction:column;align-items:flex-end}
+.deu-c-tot b{font-size:14px;color:var(--mal,#b3372a);white-space:nowrap}
+.deu-c-tot small{font-size:11px;color:var(--tinta-suave)}
+.deu-ficha{margin-top:14px;border:1px solid #efd3cb;border-left:3px solid var(--mal,#b3372a);border-radius:10px;background:#fffaf8;padding:11px 14px}
+.deu-ficha.ok{border-color:var(--filo);border-left-color:var(--ok,#1e7a48);background:var(--papel);padding:8px 14px}
+.deu-ficha-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.deu-ficha-t{font-size:13.5px;color:var(--tinta)}
+.deu-ficha-t b{color:var(--mal,#b3372a)}
+.deu-ficha.ok .deu-ficha-t{color:var(--ok,#1e7a48);font-weight:700}
+.deu-ficha-t small{color:var(--tinta-suave);font-size:12px}
+.deu-ficha-lista{margin-top:8px;border-top:1px dashed #efd3cb}
+.deu-it{display:flex;align-items:baseline;gap:10px;padding:6px 0;border-bottom:1px dashed #f3e2dc;font-size:12.5px}
+.deu-it:last-child{border-bottom:none;padding-bottom:0}
+.deu-it-mes{font-weight:700;color:var(--tinta);min-width:118px}
+.deu-it-tx{flex:1;color:var(--tinta-suave)}
+.deu-it-m{white-space:nowrap;color:var(--tinta)}
+@media (max-width:560px){
+  .deu-row:not(.abo-row-head){flex-wrap:wrap}
+  .deu-row .abo-c-nom{flex:1 1 100%}
+  .deu-row.abo-row-head .deu-c-meses{display:none}
+  .deu-it{flex-wrap:wrap;gap:2px 10px}.deu-it-mes{min-width:0}.deu-it-tx{flex:1 1 100%;order:3}
+}
 .abo-kpi{background:var(--carta);border:1px solid var(--filo);border-radius:var(--radio,12px);padding:16px 18px;position:relative;overflow:hidden}
 .abo-kpi::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--ok,#1e7a48)}
 .abo-kpi.usd::before{background:#2e7d32}
@@ -2864,6 +2910,23 @@ button:disabled{cursor:not-allowed}
   .cs-edit-b,.tarea-del{min-width:34px;min-height:34px}
   .pack-btn,.mini-btn{min-height:30px}
   .cs-cuo-sel button{width:26px;height:26px}
+}
+
+/* Deudas: la columna del cliente se adapta (la regla general la fija en 240 px) */
+.abo-row.deu-row > .abo-c-nom{flex:1.6;min-width:0;max-width:none}
+@media (max-width:760px){
+  .abo-row.deu-row.abo-row-head{display:none}
+  .abo-row.deu-row:not(.abo-row-head){flex-wrap:wrap;row-gap:8px}
+  .abo-row.deu-row > .abo-c-nom{flex:1 1 100%;max-width:100%}
+  .abo-row.deu-row > .deu-c-meses{flex:1 1 100%}
+  .abo-row.deu-row > .deu-c-tot{flex:1 1 100%;flex-direction:row;align-items:baseline;justify-content:flex-start;gap:8px;text-align:left}
+  .abo-row.deu-row.deu-pie > .abo-c-nom{flex:0 0 auto}
+  .abo-row.deu-row.deu-pie > .deu-c-meses{display:none}
+  .abo-row.deu-row.deu-pie > .deu-c-tot{flex:1 1 auto;justify-content:flex-end}
+  .deu-desde.grande{width:100%;justify-content:space-between}
+  .deu-barra{margin-top:0}
+  .deu-ficha-h .deu-desde{width:100%;justify-content:space-between}
+  .deu-desde input{min-width:0;flex:0 1 150px}
 }
 </style>
 </head>
@@ -7388,6 +7451,7 @@ async function __sbCargarTodoInterno() {
     if (cfg.infl_ancla && /^\d{4}-\d{2}$/.test(cfg.infl_ancla)) { try { appStore.setItem(INFL_ANCLA_KEY, cfg.infl_ancla); } catch(e){} }
     // Registro de ajustes por inflación (por ámbito)
     if (cfg.infl_registro) { try { JSON.parse(cfg.infl_registro); appStore.setItem(INFL_REG_KEY, cfg.infl_registro); } catch(e){} }
+    if (/^\d{4}-\d{2}$/.test(cfg.abonos_deuda_desde || '')) { try { appStore.setItem(ABONOS_DEUDA_KEY, cfg.abonos_deuda_desde); } catch(e){} }
     if (cfg.uma) appStore.setItem(UMA_KEY, cfg.uma);
     // Recién ahora se contrasta con la resolución vigente: si la nube trae una
     // superada, se pisa y se sube la nueva. Antes esto corría ANTES de leer
@@ -7750,6 +7814,129 @@ function abonoFiltrarDia(cual, v){
 }
 let ABONOS_SUBTAB = 'cobros'; // 'cobros' | 'montos' | 'inflacion'
 function abonoIrSubtab(t){ ABONOS_SUBTAB = t; renderAbonos(); }
+
+// ═══════════ DEUDA DE ABONOS ═══════════
+// Desde qué mes se toma en cuenta la deuda: los pagos se cargan de forma prolija en
+// la plataforma desde julio 2026; lo anterior no se reclama. Se guarda en la nube
+// (config.abonos_deuda_desde) y se cambia desde la solapa Deudas o desde la ficha.
+const ABONOS_DEUDA_KEY = 'jc-abonos-deuda-desde-v1';
+const ABONOS_DEUDA_INI = '2026-07';
+function abonoDeudaDesde(){
+  try { const v = appStore.getItem(ABONOS_DEUDA_KEY); if (/^\d{4}-\d{2}$/.test(v || '')) return v; } catch(e){}
+  return ABONOS_DEUDA_INI;
+}
+function abonoSetDeudaDesde(ym){
+  if (!/^\d{4}-\d{2}$/.test(ym || '')) return;
+  try { appStore.setItem(ABONOS_DEUDA_KEY, ym); } catch(e){}
+  if (typeof sbPushConfig === 'function') sbPushConfig('abonos_deuda_desde', ym);
+  renderAbonos();
+  if (ABONO_REG_CLI && document.getElementById('abonoRegModal') && document.getElementById('abonoRegModal').style.display === 'flex') abonoPintarRegistro();
+  aricToast('La deuda se cuenta desde ' + abonoMesLabel(ym).toLowerCase());
+}
+// Día desde el que ese mes ya se debe: adelantado → el 1° del mes; mes vencido → el 1° del mes siguiente
+function abonoDeudaVence(c, ym){ return (abonoFormaDe(c) === 'vencido' ? abonoMesMas(ym, 1) : ym) + '-01'; }
+// Meses adeudados de un abono, con lo que falta de cada uno y totales por moneda (sin mezclar)
+function abonoDeudaDe(c){
+  const res = { items: [], ars: 0, usd: 0 };
+  if (!c || c.estado !== 'activo') return res;
+  const hoy = hoyISO();
+  const ini = [abonoDeudaDesde(), abonoMesInicio(c)].filter(Boolean).sort().pop();
+  for (let ym = ini; ym <= hoy.slice(0, 7); ym = abonoMesMas(ym, 1)){
+    if (abonoDeudaVence(c, ym) > hoy) continue;
+    const st = abonoEstadoMes(c, ym);
+    if (st.estado !== 'pendiente' && st.estado !== 'parcial') continue;
+    const falta = Math.max(0, Number(st.falta) || 0);
+    if (!(falta > 0)) continue;
+    const mon = abonoMon(c, ym);
+    res.items.push({ ym, estado: st.estado, esperado: st.esperado, abonado: st.abonado, falta, mon });
+    if (mon === 'USD') res.usd += falta; else res.ars += falta;
+  }
+  return res;
+}
+function abonoDeudaFmt(n, mon){ return (mon === 'USD' ? 'US$ ' : '$ ') + Math.round(Number(n) || 0).toLocaleString('es-AR'); }
+function abonoDeudaTotTxt(d){
+  return [d.usd > 0 ? abonoDeudaFmt(d.usd, 'USD') : '', d.ars > 0 ? abonoDeudaFmt(d.ars, 'ARS') : ''].filter(Boolean).join(' + ');
+}
+// "Octubre 2026 — total" / "Noviembre 2026 — parcial: abonó US$ 50 de US$ 144"
+function abonoDeudaItemTxt(it){
+  return it.estado === 'parcial'
+    ? `pago parcial: abonó ${abonoDeudaFmt(it.abonado, it.mon)} de ${abonoDeudaFmt(it.esperado, it.mon)}`
+    : 'adeuda el total';
+}
+// Selector "Contar deuda desde" (mismo en la solapa y en la ficha)
+function abonoDeudaDesdeHTML(grande){
+  return `<label class="deu-desde${grande ? ' grande' : ''}" title="Lo anterior a este mes no se toma como deuda (los pagos se cargan de forma prolija desde ese mes)">
+      <span>Contar deuda desde</span>
+      <input type="month" value="${esc(abonoDeudaDesde())}" onchange="abonoSetDeudaDesde(this.value)">
+    </label>`;
+}
+// Recuadro de la ficha del abono
+function abonoDeudaFichaHTML(c){
+  if (!c || c.estado !== 'activo') return '';
+  const d = abonoDeudaDe(c);
+  if (!d.items.length) return `<div class="deu-ficha ok"><div class="deu-ficha-h"><span class="deu-ficha-t">✓ Al día</span>${abonoDeudaDesdeHTML()}</div></div>`;
+  return `<div class="deu-ficha">
+      <div class="deu-ficha-h">
+        <span class="deu-ficha-t">Saldo adeudado <b>${abonoDeudaTotTxt(d)}</b> <small>· ${d.items.length} mes${d.items.length !== 1 ? 'es' : ''}</small></span>
+        ${abonoDeudaDesdeHTML()}
+      </div>
+      <div class="deu-ficha-lista">${d.items.map(it => `<div class="deu-it">
+          <span class="deu-it-mes">${esc(capPrim(abonoMesLabel(it.ym)))}</span>
+          <span class="deu-it-tx">${abonoDeudaItemTxt(it)}</span>
+          <b class="deu-it-m">${abonoDeudaFmt(it.falta, it.mon)}</b></div>`).join('')}</div>
+    </div>`;
+}
+// ── Solapa "Deudas" ──
+let ABONOS_DEU_Q = '';
+function abonoDeudaBuscar(v){ ABONOS_DEU_Q = (v || '').trim(); renderAbonos();
+  const i = document.getElementById('deuBuscar'); if (i){ i.focus(); const n = i.value.length; try { i.setSelectionRange(n, n); } catch(e){} } }
+function abonoDeudaIr(id){
+  const el = document.getElementById(id); if (!el) return;
+  try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch(e){}
+  el.classList.remove('deu-flash'); void el.offsetWidth; el.classList.add('deu-flash');
+}
+function renderAbonosDeudas(cont){
+  const norm = s => (typeof __normBusqueda === 'function' ? __normBusqueda(s || '') : String(s || '').toLowerCase());
+  const q = norm(ABONOS_DEU_Q).trim();
+  const todos = ABONOS.filter(c => c.estado === 'activo').map(c => ({ c, d: abonoDeudaDe(c) })).filter(x => x.d.items.length);
+  const vis = q ? todos.filter(x => norm(x.c.nombre).includes(q)) : todos;
+  const desde = abonoDeudaDesde();
+  // Una tabla por moneda: cada cliente aparece con los meses que debe en esa moneda
+  const porMon = mon => vis.map(x => {
+      const items = x.d.items.filter(it => it.mon === mon);
+      return { c: x.c, items, tot: items.reduce((a, it) => a + it.falta, 0) };
+    }).filter(x => x.items.length)
+    .sort((a, b) => b.items.length - a.items.length || b.tot - a.tot);
+  const ars = porMon('ARS'), usd = porMon('USD');
+  const totArs = ars.reduce((a, x) => a + x.tot, 0), totUsd = usd.reduce((a, x) => a + x.tot, 0);
+  const chips = items => items.map(it => `<span class="deu-mes${it.estado === 'parcial' ? ' parc' : ''}" title="${esc(capPrim(abonoMesLabel(it.ym)))}: ${it.estado === 'parcial' ? 'pago parcial, falta ' + abonoDeudaFmt(it.falta, it.mon) : 'adeuda el total'}">${esc(capPrim(ABONO_MESES[Number(it.ym.slice(5,7))-1].slice(0,3)) + ' ' + it.ym.slice(2,4))}${it.estado === 'parcial' ? ' · parcial' : ''}</span>`).join('');
+  const tabla = (id, titulo, cls, lista, mon, tot) => `<div class="abo-sec deu-sec ${cls}" id="${id}">
+      <div class="abo-sec-h" style="cursor:default"><span class="abo-sec-tw">${titulo}</span><span class="abo-sec-count">${lista.length}</span></div>
+      ${lista.length ? `<div class="abo-row abo-row-head deu-row">
+        <div class="abo-c-nom">Cliente</div><div class="deu-c-meses">Meses adeudados</div><div class="deu-c-tot">Saldo</div>
+      </div>
+      ${lista.map(x => `<div class="abo-row deu-row" data-cli="${x.c.id}" onclick="abonoAbrirRegistro(${x.c.id})" title="Ver el detalle y registrar el pago">
+        <div class="abo-c-nom"><span class="abo-c-nom-t">${esc((x.c.nombre || '').toUpperCase())}</span>${abonoEtiquetaCaja(x.c, true)}</div>
+        <div class="deu-c-meses">${chips(x.items)}</div>
+        <div class="deu-c-tot"><b>${abonoDeudaFmt(x.tot, mon)}</b><small>${x.items.length} mes${x.items.length !== 1 ? 'es' : ''}</small></div>
+      </div>`).join('')}
+      <div class="abo-row deu-row deu-pie"><div class="abo-c-nom">Total</div><div class="deu-c-meses"></div><div class="deu-c-tot"><b>${abonoDeudaFmt(tot, mon)}</b></div></div>`
+      : `<div class="abo-sec-vacio deu-vacio">${q ? 'Ningún cliente coincide con la búsqueda.' : 'Nadie adeuda abonos en ' + (mon === 'USD' ? 'dólares' : 'pesos') + '.'}</div>`}
+    </div>`;
+  cont.innerHTML = abonoSubtabsHTML() + `
+    <div class="abo-kpis">
+      <button type="button" class="abo-kpi neutral deu-kpi" onclick="abonoDeudaIr('deuTablaArs')" title="Ir a la tabla de deudas en pesos"><div class="lbl">Adeudado en pesos</div><div class="val">${abonoDeudaFmt(totArs, 'ARS')}</div><div class="sub">${ars.length} cliente${ars.length !== 1 ? 's' : ''} · ver tabla ↓</div></button>
+      <button type="button" class="abo-kpi usd deu-kpi" onclick="abonoDeudaIr('deuTablaUsd')" title="Ir a la tabla de deudas en dólares"><div class="lbl">Adeudado en dólares</div><div class="val">${abonoDeudaFmt(totUsd, 'USD')}</div><div class="sub">${usd.length} cliente${usd.length !== 1 ? 's' : ''} · ver tabla ↓</div></button>
+      <div class="abo-kpi sello"><div class="lbl">Clientes con deuda</div><div class="val">${vis.length}</div><div class="sub">desde ${esc(abonoMesLabel(desde).toLowerCase())}</div></div>
+    </div>
+    <div class="deu-barra">
+      <input type="search" id="deuBuscar" class="abo-buscar-input" placeholder="Buscar cliente…" value="${esc(ABONOS_DEU_Q)}" oninput="abonoDeudaBuscar(this.value)">
+      ${abonoDeudaDesdeHTML(true)}
+    </div>
+    ${tabla('deuTablaArs', 'Deudas en pesos', 'ars', ars, 'ARS', totArs)}
+    ${tabla('deuTablaUsd', 'Deudas en dólares', 'usd', usd, 'USD', totUsd)}`;
+}
+
 const ABONOS_COLAPSO_KEY = 'jc-abonos-colapso-v1';
 function abonoColapsoGet(){ try { return JSON.parse(appStore.getItem(ABONOS_COLAPSO_KEY)||'{}')||{}; } catch(e){ return {}; } }
 function abonoColapsoSet(sec, cerrado){ const s=abonoColapsoGet(); s[sec]=cerrado; try{ appStore.setItem(ABONOS_COLAPSO_KEY, JSON.stringify(s)); }catch(e){} }
@@ -11669,6 +11856,7 @@ function abonoMensajeInflacion(c, desde, nuevoMonto){
 function abonoSubtabsHTML(){
   return `<div class="abo-subtabs">
     <button class="${ABONOS_SUBTAB==='cobros'?'on':''}" onclick="abonoIrSubtab('cobros')">Cobros del mes</button>
+    <button class="${ABONOS_SUBTAB==='deudas'?'on':''}" onclick="abonoIrSubtab('deudas')">Deudas</button>
     <button class="${ABONOS_SUBTAB==='montos'?'on':''}" onclick="abonoIrSubtab('montos')">Actualizar montos</button>
     <button class="${ABONOS_SUBTAB==='caja'?'on':''}" onclick="abonoIrSubtab('caja')">Distribución</button>
     <button class="${ABONOS_SUBTAB==='inflacion'?'on':''}" onclick="abonoIrSubtab('inflacion')">Ajuste por inflación</button>
@@ -11677,6 +11865,7 @@ function abonoSubtabsHTML(){
 function renderAbonos(){
   const cont = document.getElementById('abonosPanel');
   if (!cont) return;
+  if (ABONOS_SUBTAB === 'deudas'){ renderAbonosDeudas(cont); return; }
   if (ABONOS_SUBTAB === 'montos'){ renderAbonosMontos(cont); return; }
   if (ABONOS_SUBTAB === 'caja'){ renderAbonosCaja(cont); return; }
   if (ABONOS_SUBTAB === 'inflacion'){ renderAbonosInflacion(cont); return; }
@@ -12685,6 +12874,7 @@ function abonoPintarRegistro(){
         ${descMes ? `<span class="chip-desc">${descMes.pct}% de descuento</span>` : ''}
         ${c.comisionPara ? `<span class="abo-sum-tag">Comisión: <b>${esc(aboComNombre(c.comisionPara))}</b> · ${esc(abonoMesLabel(abonoComMes(c)))}</span>` : ''}
       </div>
+      ${abonoDeudaFichaHTML(c)}
 
       <div class="abo-blq">
         <div class="abo-blq-h">Pagos de ${esc(abonoMesLabel(ym))}</div>
@@ -14245,8 +14435,16 @@ function aricAbrirModalDJ(lid,sem,anio){
   ARIC_MDJ=lid?{lid,sem,anio}:null;
   const selC=document.getElementById('amCli'), selP=document.getElementById('amPer');
   selC.innerHTML=aricData().map(c=>`<option value="${c.id}">${aricEsc(c.nombre)}</option>`).join('');
-  const pers=[...aricPeriodos()]; ['mayo 2027','octubre 2027'].forEach(p=>{if(!pers.includes(p))pers.unshift(p);});
-  selP.innerHTML=pers.map(p=>`<option>${p}</option>`).join('');
+  // Período que corresponde hoy: el último que ya abrió (20 días antes del cierre de mayo/octubre).
+  // Antes venía elegido "octubre 2027" y las DJ de octubre 2026 se guardaban en el año siguiente.
+  const hoyA=aricHoy().getFullYear(); const cand=[];
+  for(let a=hoyA-1;a<=hoyA+1;a++) ['mayo','octubre'].forEach(s=>cand.push(s+' '+a));
+  const abiertos=cand.filter(p=>{const [s,a]=p.split(' ');return aricDiasHasta(aricFinPeriodo(s,+a))<=20;});
+  const porDefecto=abiertos.length?abiertos[abiertos.length-1]:cand[0];
+  const pers=[...new Set([...aricPeriodos(),...cand])].sort((a,b)=>{const [sa,ya]=a.split(' '),[sb,yb]=b.split(' ');
+    if(ya!==yb) return yb-ya; return (sb==='mayo'?0:1)-(sa==='mayo'?0:1);});
+  selP.innerHTML=pers.map(p=>`<option ${p===porDefecto?'selected':''}>${p}</option>`).join('');
+  selP.value=porDefecto;
   if(ARIC_MDJ){ const x=aricBuscarLic(lid); selC.value=x.c.id; document.getElementById('amTipo').value=x.l.tipo; selP.value=sem+' '+anio;
     selC.disabled=true; document.getElementById('amTipo').disabled=true; selP.disabled=true;
     document.getElementById('amTitulo').textContent='Registrar DJ — '+x.c.nombre+' · '+sem+' '+anio;
@@ -26237,7 +26435,7 @@ function accObs(c, editar) {
 // Si alguien abre el sistema desde un acceso directo y le aparece una versión vieja
 // (o deja la pestaña abierta varios días), se detecta acá y se recarga sola: así
 // nadie trabaja ni guarda cambios sobre una versión desactualizada.
-const APP_BUILD = '202612091100';
+const APP_BUILD = '202612111030';
 (function(){
   if (location.protocol !== 'https:' && location.hostname !== 'localhost') return;
   const CLAVE = 'welegal-recarga-version';
