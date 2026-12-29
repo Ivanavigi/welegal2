@@ -1241,7 +1241,13 @@ body.inicio-kevin #panelInicioContactar,body.inicio-kevin #panelInicioPacks{disp
 #paginaAbonos .abo-sec > .abo-row{border-bottom:1px solid rgba(201,169,97,.6)}
 #paginaAbonos .abo-sec > .abo-row:last-child{border-bottom:none}
 #paginaAbonos .abo-sec > .abo-row-head{border-bottom:1.5px solid #c9a961}
-.caja-dolar-nota{display:block;min-height:13px;margin-top:3px;font-size:10.5px;color:var(--tinta-suave)}
+/* Caja judicial: dólar del mes (misma caja que el campo Mes; la aclaración va en la etiqueta) */
+.caja-dol-col{flex:0 0 auto !important;min-width:190px}
+.caja-dol-lbl{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.caja-dol-in{background:#fffaf0 !important;border-color:#e2cf9f !important;font-weight:600}
+.caja-dol-in:focus{border-color:#c9a961 !important;box-shadow:0 0 0 3px rgba(201,169,97,.22) !important}
+.caja-dolar-nota{font-size:10px;font-weight:600;color:#8a6d1f;background:#fff8e6;border:1px solid #e6d3a0;border-radius:5px;padding:0 5px;line-height:14px}
+.caja-dolar-nota:empty{display:none}
 .edit-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 14px;padding:10px 14px;background:#fff8e6;border:1.5px solid #c9a961;border-radius:10px;font-size:13px;color:#5a4410;line-height:1.45}
 .edit-banner small{display:block;color:#8a6d1f;font-size:11.5px;margin-top:2px}
 .edit-banner button{flex:0 0 auto;padding:7px 12px;border:1px solid #c9a961;border-radius:8px;background:#fff;color:#5a4410;font:inherit;font-weight:700;font-size:12px;cursor:pointer}
@@ -3600,7 +3606,7 @@ button:disabled{cursor:not-allowed}
         </div>
         <div class="f-row" id="cajaFiltrosA" style="margin-top:14px;align-items:end">
           <div class="f-col" style="flex:0 0 165px"><label>Mes</label><input type="month" id="cajaMes" onchange="renderCaja()"></div>
-          <div class="f-col" style="flex:0 0 190px"><label id="cajaDolarLbl">Valor del dólar del mes ($)</label><input type="text" inputmode="decimal" id="cajaDolar" oninput="fmtMiles(this);guardarDolar();renderCaja()" onblur="cajaDolarPintar();renderCaja()" placeholder="Ej: 1.480" title="Vale solo para este mes. Los meses siguientes sin valor propio toman este."><small id="cajaDolarNota" class="caja-dolar-nota"></small></div>
+          <div class="f-col caja-dol-col"><label class="caja-dol-lbl"><span id="cajaDolarLbl">Dólar del mes ($)</span><small id="cajaDolarNota" class="caja-dolar-nota"></small></label><input type="text" inputmode="decimal" id="cajaDolar" class="caja-dol-in" oninput="fmtMiles(this);guardarDolar();renderCaja()" onblur="cajaDolarPintar();renderCaja()" placeholder="Ej: 1.480" title="Vale solo para este mes. Los meses siguientes sin valor propio toman este."></div>
           <div class="f-col" style="flex:0 0 auto"><label>Cómo ver los montos</label>
             <div class="vista-moneda" id="cajaVistaMoneda">
               <button type="button" class="on" data-vm="orig" onclick="cajaVistaMonedaSet('orig')">Como se cargó<small>pesos y dólares por separado</small></button>
@@ -19763,9 +19769,12 @@ function cajaDolarPintar(){
   const el = document.getElementById('cajaDolar'); if (!el) return;
   const ym = cajaDolarMesSel(), inf = dolarMesInfo(ym);
   const lbl = document.getElementById('cajaDolarLbl');
-  if (lbl) lbl.textContent = 'Dólar de ' + abonoMesLabel(ym).toLowerCase() + ' ($)';
+  if (lbl) lbl.textContent = 'Dólar de ' + ABONO_MESES[Number(ym.slice(5, 7)) - 1] + ' ($)';
   const nota = document.getElementById('cajaDolarNota');
-  if (nota) nota.textContent = inf.propio ? '' : (inf.de ? 'tomado de ' + abonoMesLabel(inf.de).toLowerCase() : (inf.v ? 'valor general' : ''));
+  if (nota){
+    nota.textContent = inf.propio ? '' : (inf.de ? 'de ' + abonoMesLabel(inf.de).toLowerCase() : (inf.v ? 'sin fijar' : ''));
+    nota.title = inf.propio ? '' : (inf.de ? 'Este mes no tiene valor propio: usa el de ' + abonoMesLabel(inf.de).toLowerCase() + '. Escribí uno para fijarlo.' : 'Este mes todavía no tiene valor propio. Escribí uno para fijarlo.');
+  }
   if (document.activeElement === el) return;
   el.value = inf.v > 0 ? fmtNumStr(inf.v) : '';
 }
@@ -19779,7 +19788,7 @@ function guardarDolar() {
   const ult = Object.keys(m).filter(k => Number(m[k]) > 0).sort().pop();
   if (v > 0 && ult === ym){ appStore.setItem(DOLAR_KEY, String(v)); sbPushConfig('dolar', v); }
   const nota = document.getElementById('cajaDolarNota');
-  if (nota) nota.textContent = v > 0 ? '' : 'se usa el del mes anterior';
+  if (nota) nota.textContent = v > 0 ? '' : 'usa el anterior';
 }
 function valorDolar() {
   const el = document.getElementById('cajaDolar');
@@ -26888,7 +26897,7 @@ function accObs(c, editar) {
 // Si alguien abre el sistema desde un acceso directo y le aparece una versión vieja
 // (o deja la pestaña abierta varios días), se detecta acá y se recarga sola: así
 // nadie trabaja ni guarda cambios sobre una versión desactualizada.
-const APP_BUILD = '202612291000';
+const APP_BUILD = '202612291045';
 (function(){
   if (location.protocol !== 'https:' && location.hostname !== 'localhost') return;
   const CLAVE = 'welegal-recarga-version';
