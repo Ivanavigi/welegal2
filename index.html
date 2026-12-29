@@ -21283,6 +21283,14 @@ function equipoHayAjusteParaDeshacer(){
 // ── Subsolapas de la caja judicial ──
 let CAJA_SUB = 'a';
 function cajaIrSub(s){
+  // El balance y el sueldo de Kevin muestran el mismo mes: al pasar de una solapa
+  // a la otra se lleva el último mes que se estaba mirando.
+  const mesEl = document.getElementById('cajaMes');
+  if (s === 'b' && CAJA_SUB !== 'b' && mesEl && mesEl.value) SUELDO_MES = mesEl.value;
+  if (s === 'a' && CAJA_SUB === 'b' && mesEl){
+    const ym = sueldoMesActual();
+    if (mesEl.value !== ym){ mesEl.value = ym; try { renderCaja(); } catch(e){} }
+  }
   CAJA_SUB = s;
   document.querySelectorAll('#cajaSubtabs button').forEach(b => b.classList.toggle('on', b.dataset.csub === s));
   const a = document.getElementById('cajaSubA');
@@ -26897,7 +26905,7 @@ function accObs(c, editar) {
 // Si alguien abre el sistema desde un acceso directo y le aparece una versión vieja
 // (o deja la pestaña abierta varios días), se detecta acá y se recarga sola: así
 // nadie trabaja ni guarda cambios sobre una versión desactualizada.
-const APP_BUILD = '202612291045';
+const APP_BUILD = '202612291100';
 (function(){
   if (location.protocol !== 'https:' && location.hostname !== 'localhost') return;
   const CLAVE = 'welegal-recarga-version';
