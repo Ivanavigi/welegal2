@@ -1241,6 +1241,7 @@ body.inicio-kevin #panelInicioContactar,body.inicio-kevin #panelInicioPacks{disp
 #paginaAbonos .abo-sec > .abo-row{border-bottom:1px solid rgba(201,169,97,.6)}
 #paginaAbonos .abo-sec > .abo-row:last-child{border-bottom:none}
 #paginaAbonos .abo-sec > .abo-row-head{border-bottom:1.5px solid #c9a961}
+.caja-dolar-nota{display:block;min-height:13px;margin-top:3px;font-size:10.5px;color:var(--tinta-suave)}
 .edit-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 14px;padding:10px 14px;background:#fff8e6;border:1.5px solid #c9a961;border-radius:10px;font-size:13px;color:#5a4410;line-height:1.45}
 .edit-banner small{display:block;color:#8a6d1f;font-size:11.5px;margin-top:2px}
 .edit-banner button{flex:0 0 auto;padding:7px 12px;border:1px solid #c9a961;border-radius:8px;background:#fff;color:#5a4410;font:inherit;font-weight:700;font-size:12px;cursor:pointer}
@@ -3599,7 +3600,7 @@ button:disabled{cursor:not-allowed}
         </div>
         <div class="f-row" id="cajaFiltrosA" style="margin-top:14px;align-items:end">
           <div class="f-col" style="flex:0 0 165px"><label>Mes</label><input type="month" id="cajaMes" onchange="renderCaja()"></div>
-          <div class="f-col" style="flex:0 0 175px"><label>Valor actual del dólar ($)</label><input type="text" inputmode="decimal" id="cajaDolar" oninput="fmtMiles(this);guardarDolar();renderCaja()" placeholder="Ej: 1.480"></div>
+          <div class="f-col" style="flex:0 0 190px"><label id="cajaDolarLbl">Valor del dólar del mes ($)</label><input type="text" inputmode="decimal" id="cajaDolar" oninput="fmtMiles(this);guardarDolar();renderCaja()" onblur="cajaDolarPintar();renderCaja()" placeholder="Ej: 1.480" title="Vale solo para este mes. Los meses siguientes sin valor propio toman este."><small id="cajaDolarNota" class="caja-dolar-nota"></small></div>
           <div class="f-col" style="flex:0 0 auto"><label>Cómo ver los montos</label>
             <div class="vista-moneda" id="cajaVistaMoneda">
               <button type="button" class="on" data-vm="orig" onclick="cajaVistaMonedaSet('orig')">Como se cargó<small>pesos y dólares por separado</small></button>
@@ -6791,6 +6792,7 @@ function exportarDatos() {
     caja: CAJA,
     cajaAdjuntos: CAJA_ADJ,
     dolar: appStore.getItem(DOLAR_KEY) || '',
+    dolarMes: appStore.getItem(DOLAR_MES_KEY) || '',
     // Módulos agregados después de la primera versión del respaldo
     clientes: (typeof CLIENTES !== 'undefined') ? CLIENTES : [],
     cajaSoc: (typeof CAJASOC !== 'undefined') ? CAJASOC : [],
@@ -6829,6 +6831,7 @@ function importarDatos(input) {
       if (d.caja) { CAJA = d.caja; saveCaja(); }
       if (d.cajaAdjuntos) { CAJA_ADJ = d.cajaAdjuntos; saveCajaAdj(); }
       if (d.dolar) appStore.setItem(DOLAR_KEY, d.dolar);
+      if (d.dolarMes) appStore.setItem(DOLAR_MES_KEY, d.dolarMes);
       if (d.clientes && typeof CLIENTES !== 'undefined') { CLIENTES = d.clientes; try { saveClientes(); } catch(e){} }
       if (d.cajaSoc && typeof CAJASOC !== 'undefined') { CAJASOC = d.cajaSoc; try { saveCajaSoc(); } catch(e){} }
       if (d.cajaSocAdjuntos && typeof CAJASOC_ADJ !== 'undefined') { CAJASOC_ADJ = d.cajaSocAdjuntos; try { saveCajaSocAdj(); } catch(e){} }
@@ -7475,6 +7478,7 @@ async function __sbCargarTodoInterno() {
     // Config compartida (dólar, uma, feriados, ferias)
     const cfg = {}; (rCfg || []).forEach(x => cfg[x.clave] = x.valor);
     if (cfg.dolar) appStore.setItem(DOLAR_KEY, cfg.dolar);
+    if (cfg.dolar_mes) { try { JSON.parse(cfg.dolar_mes); appStore.setItem(DOLAR_MES_KEY, cfg.dolar_mes); } catch(e){} }
     // Tabla de sueldos del equipo (viaja en config, no tiene tabla propia)
     if (cfg.sueldos_equipo && typeof equipoDesdeNube === 'function') equipoDesdeNube(cfg.sueldos_equipo);
     // Reparto de cada abono entre la caja de abonos y societario
@@ -19730,9 +19734,52 @@ ${anexo}
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
 
+// ── Valor del dólar de la caja judicial: uno por mes, no retroactivo ──
+// Cada mes guarda su propio valor. Un mes sin valor toma el del último mes anterior
+// que tenga uno (y si no hay ninguno, el valor general de antes). Cambiar un mes
+// no toca ni a los anteriores ni a los siguientes que ya tienen el suyo.
+const DOLAR_MES_KEY = 'jc-dolar-mes-v1';
+function dolarMesMapa(){
+  try { const m = JSON.parse(appStore.getItem(DOLAR_MES_KEY) || '{}'); return (m && typeof m === 'object') ? m : {}; } catch(e){ return {}; }
+}
+function dolarMesGuardarMapa(m){
+  const s = JSON.stringify(m || {});
+  appStore.setItem(DOLAR_MES_KEY, s);
+  if (typeof SB_ON !== 'undefined' && SB_ON && typeof sbPushConfig === 'function') sbPushConfig('dolar_mes', s);
+}
+// { v: valor, de: mes del que sale (o '' si es el valor general), propio: true/false }
+function dolarMesInfo(ym){
+  const m = dolarMesMapa();
+  if (Number(m[ym]) > 0) return { v: Number(m[ym]), de: ym, propio: true };
+  const ant = Object.keys(m).filter(k => k < ym && Number(m[k]) > 0).sort().pop();
+  if (ant) return { v: Number(m[ant]), de: ant, propio: false };
+  const g = parseFloat(appStore.getItem(DOLAR_KEY));
+  return { v: g > 0 ? g : 0, de: '', propio: false };
+}
+function valorDolarMes(ym){ return dolarMesInfo(ym || hoyISO().slice(0, 7)).v; }
+function cajaDolarMesSel(){ const m = document.getElementById('cajaMes'); return (m && m.value) || hoyISO().slice(0, 7); }
+// Pinta el campo con el valor del mes elegido (salvo mientras se está escribiendo)
+function cajaDolarPintar(){
+  const el = document.getElementById('cajaDolar'); if (!el) return;
+  const ym = cajaDolarMesSel(), inf = dolarMesInfo(ym);
+  const lbl = document.getElementById('cajaDolarLbl');
+  if (lbl) lbl.textContent = 'Dólar de ' + abonoMesLabel(ym).toLowerCase() + ' ($)';
+  const nota = document.getElementById('cajaDolarNota');
+  if (nota) nota.textContent = inf.propio ? '' : (inf.de ? 'tomado de ' + abonoMesLabel(inf.de).toLowerCase() : (inf.v ? 'valor general' : ''));
+  if (document.activeElement === el) return;
+  el.value = inf.v > 0 ? fmtNumStr(inf.v) : '';
+}
 function guardarDolar() {
-  const v = numDe(document.getElementById('cajaDolar').value);
-  if (v > 0) { appStore.setItem(DOLAR_KEY, String(v)); sbPushConfig('dolar', v); }
+  const el = document.getElementById('cajaDolar'); if (!el) return;
+  const ym = cajaDolarMesSel(), v = numDe(el.value);
+  const m = dolarMesMapa();
+  if (v > 0) m[ym] = v; else delete m[ym];   // vacío: el mes vuelve a tomar el valor anterior
+  dolarMesGuardarMapa(m);
+  // El valor general (que usan la caja societaria y WL) sigue al mes más reciente cargado
+  const ult = Object.keys(m).filter(k => Number(m[k]) > 0).sort().pop();
+  if (v > 0 && ult === ym){ appStore.setItem(DOLAR_KEY, String(v)); sbPushConfig('dolar', v); }
+  const nota = document.getElementById('cajaDolarNota');
+  if (nota) nota.textContent = v > 0 ? '' : 'se usa el del mes anterior';
 }
 function valorDolar() {
   const el = document.getElementById('cajaDolar');
@@ -19745,8 +19792,7 @@ function initCaja() {
   const f = document.getElementById('cjFecha');
   if (f && !f.value) f.value = hoyISO();
   const dEl = document.getElementById('cajaDolar');
-  const dv = parseFloat(appStore.getItem(DOLAR_KEY));
-  if (dEl && !dEl.value && dv > 0) dEl.value = fmtNumStr(dv);
+  if (dEl) cajaDolarPintar();
   labelReceptor();
   renderCajaDatalists();
 }
@@ -20656,6 +20702,7 @@ function renderCaja() {
   setTimeout(() => { try { panelColPreparar('paginaCaja'); panelColAplicar(); } catch(e){} }, 0);
   if (!mesEl.value) mesEl.value = hoyISO().slice(0, 7);
   const mes = mesEl.value;
+  cajaDolarPintar();
   const modoOri = typeof perfilActual === 'function' && perfilActual().cajaJud === 'ori';
   const pagos = modoOri ? pagosDelMes(mes).filter(p => p.comisionOri) : pagosDelMes(mes);
   const dolar = valorDolar();
@@ -20784,7 +20831,7 @@ function sueldoVigente(ym){
 function sueldoComisionesMes(ym){
   if (typeof pagosDelMes !== 'function' || typeof totalesCaja !== 'function') return 0;
   const t = totalesCaja(pagosDelMes(ym));
-  const dolar = (typeof valorDolar === 'function') ? valorDolar() : 0;
+  const dolar = (typeof valorDolarMes === 'function') ? valorDolarMes(ym) : ((typeof valorDolar === 'function') ? valorDolar() : 0);
   return (t.kArs || 0) + (t.kUsd || 0) * (dolar || 0) + comKevReuMes(ym);
 }
 // Cuánto le corresponde cobrar ese mes
@@ -26841,7 +26888,7 @@ function accObs(c, editar) {
 // Si alguien abre el sistema desde un acceso directo y le aparece una versión vieja
 // (o deja la pestaña abierta varios días), se detecta acá y se recarga sola: así
 // nadie trabaja ni guarda cambios sobre una versión desactualizada.
-const APP_BUILD = '202612162300';
+const APP_BUILD = '202612291000';
 (function(){
   if (location.protocol !== 'https:' && location.hostname !== 'localhost') return;
   const CLAVE = 'welegal-recarga-version';
